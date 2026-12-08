@@ -30,9 +30,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
 /**
- * Sobe a aplicação com o perfil {@code prod} contra um Postgres local sem SSL,
- * como na VM ARM64 (Postgres no mesmo Docker Compose, rede interna sem TLS).
- * Só as variáveis que a VM define são passadas; o resto usa os padrões do perfil.
+ * Sobe a aplicação com o perfil {@code prod} contra um Postgres sem SSL
+ * (como um Postgres no mesmo Docker Compose, em rede interna sem TLS).
+ * Só as variáveis obrigatórias são passadas; o resto usa os padrões do perfil.
  */
 @Testcontainers
 @SpringBootTest
@@ -48,7 +48,7 @@ class ProdProfileIntegrationTest {
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
     @DynamicPropertySource
-    static void vmEnvironment(DynamicPropertyRegistry registry) {
+    static void variaveisDeAmbiente(DynamicPropertyRegistry registry) {
         registry.add("DB_HOST", POSTGRES::getHost);
         registry.add("DB_PORT", () -> POSTGRES.getMappedPort(5432));
         registry.add("DB_NAME", POSTGRES::getDatabaseName);
@@ -56,6 +56,7 @@ class ProdProfileIntegrationTest {
         registry.add("DB_PASSWORD", POSTGRES::getPassword);
         registry.add("JWT_SECRET", () -> JWT_SECRET);
         registry.add("JWT_EXPIRATION", () -> JWT_EXPIRATION_MS);
+        registry.add("SWAGGER_PASSWORD", () -> "senha-de-teste-do-swagger");
     }
 
     @Autowired

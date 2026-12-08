@@ -81,6 +81,12 @@ public class SecurityConfig {
 
     @Bean
     public org.springframework.security.core.userdetails.UserDetailsService userDetailsService() {
+        // O perfil prod define swagger.password=${SWAGGER_PASSWORD:}; vazio impede a subida
+        // em vez de cair numa senha conhecida. Fora do prod, o padrao "admin" continua.
+        if (swaggerPassword == null || swaggerPassword.isBlank()) {
+            throw new IllegalStateException(
+                    "Defina SWAGGER_PASSWORD: o Swagger UI exige senha e nao ha padrao no perfil prod.");
+        }
         org.springframework.security.core.userdetails.UserDetails user =
             org.springframework.security.core.userdetails.User.builder()
                 .username("swagger")

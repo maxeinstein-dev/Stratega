@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * O modo SSL do Postgres no perfil prod vem de DB_SSLMODE: Postgres gerenciado
- * pede "require"; o Postgres local da VM não tem SSL e usa o padrão "prefer".
+ * pede "require"; um Postgres sem SSL (ex.: no mesmo Docker Compose) usa o padrão "prefer".
  */
 class ProdDatabaseSslModeTest {
 
