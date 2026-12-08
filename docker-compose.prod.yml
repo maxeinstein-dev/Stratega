@@ -1,0 +1,48 @@
+# Producao generica: copie .env.example para .env, troque os valores e rode
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Nenhuma porta e publicada: um proxy reverso na mesma rede do Docker alcanca a API
+# pelo nome do servico (http://stratega-api:8080). O Postgres fica so na rede interna.
+services:
+  stratega-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-stratega}
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - stratega-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  stratega-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8080
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-https://stratega.maxsueleinstein.dev}
+      DEMO_AUTH_ENABLED: ${DEMO_AUTH_ENABLED:-true}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo.reviewer@stratega.dev}
+      JAVA_OPTS: "-Xmx256m -XX:MaxMetaspaceSize=128m"
+      DB_HOST: stratega-db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-stratega}
+      DB_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      DB_SSLMODE: ${DB_SSLMODE:-prefer}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      SWAGGER_PASSWORD: ${SWAGGER_PASSWORD:?defina SWAGGER_PASSWORD no .env}
+    depends_on:
+      stratega-db:
+        condition: service_healthy
+
+volumes:
+  stratega-db-data:

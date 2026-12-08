@@ -1,0 +1,56 @@
+name: CI
+
+# Roda os testes e constroi a imagem Docker para validar o Dockerfile.
+# Nada e publicado: o workflow nao faz login nem push em registro de imagens.
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Testes (inclui Testcontainers com Postgres sem SSL)
+        run: ./mvnw -B verify
+
+      - name: devtools fora do jar de producao
+        run: |
+          if unzip -l target/Stratega-0.0.1-SNAPSHOT.jar | grep -q spring-boot-devtools; then
+            echo "spring-boot-devtools entrou no jar empacotado" >&2
+            exit 1
+          fi
+
+  imagem:
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build da imagem (sem push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: stratega:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

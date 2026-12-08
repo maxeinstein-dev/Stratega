@@ -90,6 +90,22 @@ cd Stratega/Stratega-Back
 
 Acesse o **Swagger** para testar as rotas em: `http://localhost:8081/swagger-ui/index.html`.
 
+### Com Docker (perfil `prod` + Postgres)
+
+```bash
+cp .env.example .env   # troque as senhas e o JWT_SECRET
+docker compose up --build
+```
+
+A API sobe em `http://localhost:8080`. Nenhum segredo fica versionado: o compose lê tudo do `.env`.
+
+- `DB_SSLMODE` controla o SSL do Postgres: `prefer` (padrão) para Postgres local sem SSL, `require` para
+  Postgres gerenciado.
+- `JAVA_OPTS` repassa opções para a JVM (ex.: `-Xmx256m`).
+- `docker-compose.prod.yml` é um compose de produção genérico: não publica nenhuma porta (a API fica
+  acessível só na rede do Docker, para um proxy reverso) e limita a JVM a
+  `-Xmx256m -XX:MaxMetaspaceSize=128m`.
+
 Em produção, use `https://stratega-back.maxsueleinstein.dev`.
 
 ---

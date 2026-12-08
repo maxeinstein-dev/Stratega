@@ -216,6 +216,7 @@ DB_PORT=5432
 DB_NAME=<database name>
 DB_USER=<database user>
 DB_PASSWORD=<database password>
+DB_SSLMODE=prefer   # use require for an external managed Postgres that enforces SSL
 JWT_SECRET=<strong generated secret>
 JWT_EXPIRATION=86400000
 SWAGGER_PASSWORD=<private Swagger password>
