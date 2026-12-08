@@ -1,9 +1,8 @@
-# Producao na VM ARM64 (Oracle Ampere A1), atras do Cloudflare Tunnel.
-#   docker compose -f docker-compose.prod.yml pull
-#   docker compose -f docker-compose.prod.yml up -d
+# Producao generica: copie .env.example para .env, troque os valores e rode
+#   docker compose -f docker-compose.prod.yml up -d --build
 #
-# Nenhuma porta e publicada: o cloudflared alcanca a API pelo nome do servico
-# (http://stratega-api:8080) na rede interna do Docker. Postgres sem SSL, so na rede interna.
+# Nenhuma porta e publicada: um proxy reverso na mesma rede do Docker alcanca a API
+# pelo nome do servico (http://stratega-api:8080). O Postgres fica so na rede interna.
 services:
   stratega-db:
     image: postgres:16-alpine
@@ -21,11 +20,16 @@ services:
       retries: 5
 
   stratega-api:
-    image: ${STRATEGA_IMAGE:-ghcr.io/maxeinstein-dev/stratega:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: prod
       PORT: 8080
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-https://stratega.maxsueleinstein.dev}
+      DEMO_AUTH_ENABLED: ${DEMO_AUTH_ENABLED:-true}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo.reviewer@stratega.dev}
       JAVA_OPTS: "-Xmx256m -XX:MaxMetaspaceSize=128m"
       DB_HOST: stratega-db
       DB_PORT: 5432
@@ -36,9 +40,6 @@ services:
       JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
       SWAGGER_PASSWORD: ${SWAGGER_PASSWORD:?defina SWAGGER_PASSWORD no .env}
-      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-https://stratega.maxsueleinstein.dev}
-      DEMO_AUTH_ENABLED: ${DEMO_AUTH_ENABLED:-true}
-      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo.reviewer@stratega.dev}
     depends_on:
       stratega-db:
         condition: service_healthy

@@ -28,6 +28,9 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       PORT: 8080
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:5173}
+      DEMO_AUTH_ENABLED: ${DEMO_AUTH_ENABLED:-false}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo.reviewer@stratega.dev}
       DB_HOST: stratega-db
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-stratega}
@@ -37,9 +40,6 @@ services:
       JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
       SWAGGER_PASSWORD: ${SWAGGER_PASSWORD:?defina SWAGGER_PASSWORD no .env}
-      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:5173}
-      DEMO_AUTH_ENABLED: ${DEMO_AUTH_ENABLED:-false}
-      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo.reviewer@stratega.dev}
       JAVA_OPTS: ${JAVA_OPTS:-}
     depends_on:
       stratega-db:
