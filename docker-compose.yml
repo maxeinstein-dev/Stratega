@@ -1,19 +1,19 @@
-version: '3.8'
-
+# Ambiente local. Antes de subir, copie .env.example para .env e troque os valores:
+#   docker compose up --build
 services:
   stratega-db:
-    image: postgres:15-alpine
+    image: postgres:16-alpine
     container_name: stratega-db
     environment:
-      POSTGRES_DB: stratega
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-stratega}
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
     ports:
       - "5432:5432"
     volumes:
       - stratega-db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -26,15 +26,21 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - SPRING_PROFILES_ACTIVE=prod
-      - DB_HOST=stratega-db
-      - DB_PORT=5432
-      - DB_NAME=stratega
-      - DB_USER=postgres
-      - DB_PASSWORD=postgres
-      - PORT=8080
-      - JWT_SECRET=U29tZVN1cGVyU2VjcmV0S2V5Rm9yU3RyYXRlZ2FBcHBsaWNhdGlvblByb2R1Y3Rpb24=
-      - JWT_EXPIRATION=86400000
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8080
+      DB_HOST: stratega-db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-stratega}
+      DB_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      DB_SSLMODE: ${DB_SSLMODE:-prefer}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      SWAGGER_PASSWORD: ${SWAGGER_PASSWORD:?defina SWAGGER_PASSWORD no .env}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:5173}
+      DEMO_AUTH_ENABLED: ${DEMO_AUTH_ENABLED:-false}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo.reviewer@stratega.dev}
+      JAVA_OPTS: ${JAVA_OPTS:-}
     depends_on:
       stratega-db:
         condition: service_healthy
