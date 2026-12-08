@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stratega — a personal finance API with hexagonal architecture</title>
+    <meta
+      name="description"
+      content="Stratega is a personal finance planning API in Java 25 and Spring Boot 4 with hexagonal architecture: multi-currency wallets, dashboards, savings goals, group expenses and recurring entries."
+    />
+    <meta name="theme-color" content="#07111f" />
+    <link rel="icon" type="image/svg+xml" href="icone.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top"><img src="icone.svg" alt="" width="28" height="28" /> Stratega</a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="pt-BR" aria-pressed="false">PT</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <p class="eyebrow" data-i18n="eyebrow">Back-end · Java 25 · Spring Boot 4 · Hexagonal architecture</p>
+        <h1 data-i18n="title">A personal finance API where the domain protects its own rules.</h1>
+        <p class="lead" data-i18n="lead">
+          Wallets in several currencies, dashboards, savings goals, expenses split between friends and recurring entries,
+          built with ports and adapters so the business rules never depend on the framework or the database.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/maxeinstein-dev/Stratega"
+            ><span data-i18n="backend">Back-end code</span> <span aria-hidden="true">↗</span></a
+          >
+          <a class="button" href="https://github.com/maxeinstein-dev/Stratega-Front"
+            ><span data-i18n="frontend">Front-end code</span> <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <p class="meta" data-i18n="meta">Personal project · the hosted demo is offline, the code runs locally in minutes</p>
+      </section>
+
+      <section class="section">
+        <h2 data-i18n="featuresTitle">What it does</h2>
+        <div class="grid">
+          <article>
+            <h3 data-i18n="f1Title">Flexible wallets</h3>
+            <p data-i18n="f1Text">
+              Several wallets at once, in currencies like BRL, USD, EUR and BTC, with negative balances allowed so credit
+              cards fit the same model.
+            </p>
+          </article>
+          <article>
+            <h3 data-i18n="f2Title">Analytical dashboards</h3>
+            <p data-i18n="f2Text">
+              Income, expenses by category and history over 30 to 365 days, shaped by the API for charts to render
+              directly.
+            </p>
+          </article>
+          <article>
+            <h3 data-i18n="f3Title">Savings goals</h3>
+            <p data-i18n="f3Text">
+              Goals such as a trip or a car receive deposits and report their progress, and the domain refuses invalid
+              moves like negative deposits.
+            </p>
+          </article>
+          <article>
+            <h3 data-i18n="f4Title">Group expenses</h3>
+            <p data-i18n="f4Text">
+              Split a bill exactly, evenly, by percentage or by shares, and get the suggested transfers that settle
+              everyone's debts.
+            </p>
+          </article>
+          <article>
+            <h3 data-i18n="f5Title">Recurring entries</h3>
+            <p data-i18n="f5Text">
+              Instalment purchases and fixed monthly expenses are created automatically, with their impact projected on
+              the future months.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 data-i18n="buildTitle">How it is built</h2>
+        <div class="grid">
+          <article>
+            <h3 data-i18n="b1Title">Hexagonal architecture</h3>
+            <p data-i18n="b1Text">
+              domain, application, infrastructure and presentation in separate layers: rich entities and repository ports
+              in the core, JPA, JWT and REST controllers as adapters around it.
+            </p>
+          </article>
+          <article>
+            <h3 data-i18n="b2Title">Hand-written mappers</h3>
+            <p data-i18n="b2Text">
+              Conversion between JPA entities and domain objects is explicit code, without a mapping library, so every
+              field that crosses the boundary is visible in review.
+            </p>
+          </article>
+          <article>
+            <h3 data-i18n="b3Title">Security per user</h3>
+            <p data-i18n="b3Text">
+              Spring Security with stateless JWT puts the validated identity in the request context, so a user can never
+              act on another user's records.
+            </p>
+          </article>
+          <article>
+            <h3 data-i18n="b4Title">Tested financial math</h3>
+            <p data-i18n="b4Text">
+              67 test cases with JUnit 5 and Mockito cover the calculations and the dashboard reports, with H2 for tests
+              and PostgreSQL in production.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 data-i18n="runTitle">Run it locally</h2>
+        <p class="lead" data-i18n="runText">With Java 25 installed, clone the back-end and start it with Maven:</p>
+        <pre class="code"><code>git clone https://github.com/maxeinstein-dev/Stratega.git
+cd Stratega
+./mvnw spring-boot:run</code></pre>
+        <p class="meta" data-i18n="runMeta">Swagger opens at http://localhost:8081/swagger-ui/index.html</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        <span data-i18n="by">A personal project by</span>
+        <a href="https://maxsueleinstein.dev">Maxsuel Einstein</a>.
+      </p>
+    </footer>
+  </body>
+</html>
